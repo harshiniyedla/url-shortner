@@ -3,14 +3,32 @@ package com.linkvault.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import io.swagger.v3.oas.annotations.media.Schema;
 
+@Schema(description = "Credentials used to register or sign in.")
 public class AuthRequest {
 
+    @Schema(
+            description = "Username; may contain letters, numbers, underscores, dots, and hyphens.",
+            example = "harshini",
+            minLength = 3,
+            maxLength = 50,
+            requiredMode = Schema.RequiredMode.REQUIRED
+    )
     @NotBlank(message = "Username is required")
     @Size(min = 3, max = 50, message = "Username must be between 3 and 50 characters")
     @Pattern(regexp = "^[A-Za-z0-9_.-]+$", message = "Username may contain only letters, numbers, underscores, dots, and hyphens")
     private String username;
 
+    @Schema(
+            description = "Password; minimum 8 and maximum 72 characters.",
+            example = "SecurePass123",
+            format = "password",
+            minLength = 8,
+            maxLength = 72,
+            requiredMode = Schema.RequiredMode.REQUIRED,
+            accessMode = Schema.AccessMode.WRITE_ONLY
+    )
     @NotBlank(message = "Password is required")
     @Size(min = 8, max = 72, message = "Password must be between 8 and 72 characters")
     private String password;

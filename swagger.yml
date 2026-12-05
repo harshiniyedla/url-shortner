@@ -1,0 +1,257 @@
+openapi: 3.0.1
+info:
+  title: LinkVault REST API
+  description: REST API documentation for LinkVault URL Shortener and User Management.
+  version: 1.0.0
+servers:
+- url: http://localhost:8080
+  description: Generated server url
+tags:
+- name: User Authentication
+  description: Operations for user registration and sign-in.
+- name: URL Management
+  description: Operations for creating shortened URLs.
+paths:
+  /api/v1/urls:
+    post:
+      tags:
+      - URL Management
+      summary: Create a short URL.
+      description: Creates a shortened URL from the original URL.
+      operationId: createShortUrl
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUrlRequest"
+            examples:
+              Create URL:
+                description: Create URL
+                value:
+                  originalUrl: https://example.com/articles/linkvault
+                  expireAt: 2026-12-31T23:59:59
+        required: true
+      responses:
+        "400":
+          description: Malformed or invalid request body.
+        "201":
+          description: Short URL created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UrlResponse"
+              examples:
+                Created URL:
+                  description: Created URL
+                  value:
+                    id: 1
+                    originalUrl: https://example.com/articles/linkvault
+                    shortCode: aB3xYz9
+                    shortUrl: http://localhost:8080/aB3xYz9
+                    active: true
+                    status: ACTIVE
+                    clickCount: 0
+                    createdAt: 2026-12-05T10:00:00
+                    updatedAt: 2026-12-05T10:00:00
+                    expiresAt: 2026-12-31T23:59:59
+                    lastAccessedAt: null
+  /api/auth/signup:
+    post:
+      tags:
+      - User Authentication
+      summary: Register a new user.
+      description: Creates a new user account.
+      operationId: signup
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthRequest"
+            examples:
+              Signup request:
+                description: Signup request
+                value:
+                  username: harshini
+                  password: SecurePass123
+        required: true
+      responses:
+        "400":
+          description: Invalid request body.
+        "409":
+          description: Username already exists.
+        "201":
+          description: User created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+              examples:
+                Created user:
+                  description: Created user
+                  value:
+                    id: 1
+                    username: harshini
+                    status: ACTIVE
+                    createdAt: 2026-12-05T10:00:00
+  /api/auth/signin:
+    post:
+      tags:
+      - User Authentication
+      summary: Sign in user.
+      description: Validates username and password of an existing user.
+      operationId: signin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthRequest"
+            examples:
+              Signin request:
+                description: Signin request
+                value:
+                  username: harshini
+                  password: SecurePass123
+        required: true
+      responses:
+        "400":
+          description: Invalid request body.
+        "200":
+          description: Signin successful.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+              examples:
+                Signed-in user:
+                  description: Signed-in user
+                  value:
+                    id: 1
+                    username: harshini
+                    status: ACTIVE
+                    createdAt: 2026-12-05T10:00:00
+        "401":
+          description: Invalid username or password.
+        "403":
+          description: Account is blocked.
+components:
+  schemas:
+    CreateUrlRequest:
+      type: object
+      properties:
+        originalUrl:
+          type: string
+          description: The original URL to shorten.
+          example: https://example.com/articles/linkvault
+        expireAt:
+          type: string
+          description: Optional expiration timestamp for the shortened URL.
+          format: date-time
+      description: Properties used to create a shortened URL.
+    UrlResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: URL record identifier.
+          format: int64
+          example: 1
+        originalUrl:
+          type: string
+          description: Original destination URL.
+          example: https://example.com/articles/linkvault
+        shortCode:
+          type: string
+          description: Generated short code.
+          example: aB3xYz9
+        shortUrl:
+          type: string
+          description: Complete shortened URL.
+          example: http://localhost:8080/aB3xYz9
+        active:
+          type: boolean
+          description: Whether this short URL is active.
+          example: true
+        status:
+          type: string
+          description: Effective short URL status.
+          example: ACTIVE
+          enum:
+          - ACTIVE
+          - DISABLED
+          - EXPIRED
+        clickCount:
+          type: integer
+          description: Number of recorded clicks.
+          format: int64
+          example: 0
+        createdAt:
+          type: string
+          description: Creation timestamp.
+          format: date-time
+        updatedAt:
+          type: string
+          description: Last update timestamp.
+          format: date-time
+        expiresAt:
+          type: string
+          description: "Expiration timestamp, if configured."
+          format: date-time
+          nullable: true
+        lastAccessedAt:
+          type: string
+          description: "Last access timestamp, if accessed."
+          format: date-time
+          nullable: true
+      description: Created shortened URL and its current state.
+    AuthRequest:
+      required:
+      - password
+      - username
+      type: object
+      properties:
+        username:
+          maxLength: 50
+          minLength: 3
+          pattern: "^[A-Za-z0-9_.-]+$"
+          type: string
+          description: "Username; may contain letters, numbers, underscores, dots,\
+            \ and hyphens."
+          example: harshini
+        password:
+          maxLength: 72
+          minLength: 8
+          type: string
+          description: Password; minimum 8 and maximum 72 characters.
+          format: password
+          writeOnly: true
+          example: SecurePass123
+      description: Credentials used to register or sign in.
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: User identifier.
+          format: int64
+          readOnly: true
+          example: 1
+        username:
+          type: string
+          description: Username.
+          readOnly: true
+          example: harshini
+        status:
+          type: string
+          description: Current account status.
+          readOnly: true
+          example: ACTIVE
+          enum:
+          - ACTIVE
+          - BLOCKED
+        createdAt:
+          type: string
+          description: Account creation timestamp.
+          format: date-time
+          readOnly: true
+      description: Public user details returned by authentication operations. Passwords
+        and password hashes are never included.
